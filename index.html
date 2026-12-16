@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RecargaT — Prototipo interactivo</title>
+<meta name="description" content="Prototipo interactivo de RecargaT, una aplicación de recargas telefónicas en Ecuador pensada para adultos mayores: flujo claro, letras legibles y confirmación segura.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--out:#E2E8F0;--bg:#F8FAFC;--surf:#FFFFFF;--txt:#111827;--txt2:#4B5563;--pri:#1E3A8A;--prih:#172554;--prip:#0B1739;--sec:#E0F2FE;--sech:#BAE6FD;--osec:#075985;--acc:#C2410C;--err:#B3261E;--errb:#FDECEA;--ok:#166534;--okb:#DCFCE7;--line:#CBD5E1;--line2:#4B5563;--dis:#E5E7EB;--tdis:#6B7280;--claro-t:#DA291C;--tigo-t:#00377D;--cnt-t:#0070B8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--out:#020617;--bg:#0B1220;--surf:#111B2E;--txt:#F3F4F6;--txt2:#CBD5E1;--pri:#2B4FC7;--prih:#3B5BDB;--prip:#1E3A8A;--sec:#0C2A44;--sech:#12395C;--osec:#BAE6FD;--acc:#FB923C;--err:#FCA5A5;--errb:#3B1613;--ok:#86EFAC;--okb:#0F2A1B;--line:#334155;--line2:#94A3B8;--dis:#1F2937;--tdis:#9CA3AF;--claro-t:#FF8A80;--tigo-t:#7FB0FF;--cnt-t:#5CC0FF}}
+:root[data-theme="dark"]{--out:#020617;--bg:#0B1220;--surf:#111B2E;--txt:#F3F4F6;--txt2:#CBD5E1;--pri:#2B4FC7;--prih:#3B5BDB;--prip:#1E3A8A;--sec:#0C2A44;--sech:#12395C;--osec:#BAE6FD;--acc:#FB923C;--err:#FCA5A5;--errb:#3B1613;--ok:#86EFAC;--okb:#0F2A1B;--line:#334155;--line2:#94A3B8;--dis:#1F2937;--tdis:#9CA3AF;--claro-t:#FF8A80;--tigo-t:#7FB0FF;--cnt-t:#5CC0FF}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:var(--out);font:400 16px/24px Inter,system-ui,sans-serif;color:var(--txt)}
+#app{position:relative;width:100%;max-width:360px;height:100dvh;max-height:800px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.25)}
+main{flex:1;overflow-y:auto;padding:24px 16px 16px;display:flex;flex-direction:column;gap:16px;animation:in .2s ease-out}
+main.login-screen{padding:0;gap:0;background:var(--bg)}
+main.exito-screen{padding-top:16px;padding-bottom:12px;gap:12px}
+@keyframes in{from{opacity:0}to{opacity:1}}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){main,#modal{animation:none}.spin{animation:none!important}}
+h1{margin:0;font:800 28px/34px Inter,sans-serif}h2{margin:0;font:700 22px/28px Inter,sans-serif}p{margin:0}
+.c{color:var(--txt2)}.l{font:700 14px/20px Inter,sans-serif;color:var(--txt2)}.big{font:800 28px/34px Inter,sans-serif}
+.saldo-val{font:700 22px/28px Inter,sans-serif;color:var(--pri)}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.step-tag{display:inline-flex;align-items:center;background:var(--sec);color:var(--osec);font:700 14px/20px Inter,sans-serif;padding:8px 16px;border-radius:99px}
+.brand-name{font:800 28px/34px Inter,sans-serif;color:var(--pri)}.brand-name span{color:var(--acc)}
+.login-hero{background:linear-gradient(180deg,var(--pri) 0%,var(--prih) 100%);color:#fff;flex:none;height:280px;justify-content:center;padding:32px 24px 56px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.login-brand-center{display:flex;flex-direction:column;align-items:center;gap:16px}
+.login-brand-title{font:800 32px/40px Inter,sans-serif;color:#fff}.login-brand-title span{color:#F97316}
+.login-brand-tagline{font:400 16px/24px Inter,sans-serif;color:var(--sec)}
+.login-sheet{flex:1;background:var(--bg);border-radius:24px 24px 0 0;margin-top:-24px;padding:24px 16px 16px;display:flex;flex-direction:column;gap:24px;box-shadow:0 -6px 24px rgba(15,23,42,.14)}
+.greeting{text-align:center;font:700 22px/28px Inter,sans-serif}.greeting-sub{text-align:center;color:var(--txt2);margin-top:-8px}
+.btn{min-height:48px;width:100%;border-radius:12px;font:700 22px/28px Inter,sans-serif;border:2px solid transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;transition:background .1s ease-out}
+.p{background:var(--pri);color:#fff}.p:hover{background:var(--prih)}.p:active{background:var(--prip)}
+.s{background:var(--surf);color:var(--pri);border-color:var(--pri)}.s:hover{background:var(--sec)}
+.btn-sm{width:auto;padding:8px 16px;font:700 14px/20px Inter,sans-serif}
+.btn-ghost{min-height:48px;width:auto;padding:8px 16px;border-radius:12px;border:2px solid var(--line2);background:var(--bg);color:var(--txt);font:700 14px/20px Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:background .1s ease-out;white-space:nowrap}
+.btn-ghost:hover{background:var(--sec);border-color:var(--osec);color:var(--osec)}.btn-ghost[disabled]{opacity:.6;cursor:default}
+.btn[disabled]{background:var(--dis);color:var(--tdis);border-color:transparent;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chip{min-height:48px;border-radius:12px;border:2px solid var(--line2);background:var(--surf);color:var(--txt);font:700 14px/20px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;cursor:pointer;transition:background .1s ease-out}
+.chip:hover{background:var(--sec)}.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.op{border-color:var(--b);color:var(--bt)}.op:hover{background:var(--surf)}.op.on{background:var(--b);color:#fff}
+.claro{--b:#DA291C;--bt:var(--claro-t)}.tigo{--b:#00377D;--bt:var(--tigo-t)}.cnt{--b:#0070B8;--bt:var(--cnt-t)}
+.g2,.g3{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.grp{display:flex;flex-direction:column;gap:8px}
+input{width:100%;height:48px;border-radius:12px;border:2px solid var(--line2);background:var(--surf);color:var(--txt);font:400 16px/24px Inter,sans-serif;padding:0 16px}
+input:focus,input:focus-visible{border:3px solid var(--pri);padding:0 15px;outline:none;box-shadow:0 0 0 3px rgba(30,58,138,.2)}
+input[readonly]{background:var(--dis)}input.bad,input.bad:focus{border:3px solid var(--err);padding:0 15px}input.bad:focus{box-shadow:0 0 0 3px rgba(179,38,30,.2)}input.good{border-color:var(--ok)}
+.er,.ok-msg{display:flex;align-items:flex-start;gap:8px}.er{color:var(--err)}.ok-msg{color:var(--ok)}
+.er svg,.av svg,.ok-msg svg{flex:none;margin-top:2px}
+.card{background:var(--surf);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.saldo-bar{background:var(--surf);border:2px solid var(--line);border-radius:16px;padding:8px 16px;display:flex;flex-direction:column;gap:8px}
+.saldo-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.dest-bar{background:var(--surf);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.dest-info{display:flex;flex-direction:column;min-width:0}
+.av{display:flex;gap:8px;padding:16px;border-radius:12px;background:var(--sec);color:var(--osec)}.av.ok{background:var(--okb);color:var(--ok)}
+.av.col{flex-direction:column}.av-top{display:flex;align-items:flex-start;gap:8px;font-weight:700}
+.salir-hero{background:var(--surf);border:2px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px}.row b{text-align:right;white-space:nowrap}
+nav{display:grid;grid-template-columns:repeat(4,1fr);height:96px;border-top:2px solid var(--line);background:var(--surf);flex-shrink:0}
+nav button{border:0;background:var(--surf);color:var(--txt2);font:700 14px/20px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 0;cursor:pointer;transition:background .1s ease-out}
+nav button:hover{background:var(--sec);color:var(--osec)}nav button.on{background:var(--surf);color:var(--pri);box-shadow:inset 0 4px 0 var(--pri)}
+nav span{text-align:center}
+.ni{width:64px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .1s ease-out}
+nav button.on .ni{background:var(--pri);color:#fff}
+#modal{position:absolute;inset:0;background:rgba(17,24,39,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;animation:in .2s ease-out}
+#modal[hidden]{display:none}
+.dlg{width:100%;background:var(--surf);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.sum{background:var(--sec);color:var(--osec);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.spin{animation:sp .8s linear infinite}
+.phone-notch{display:none}
+@media (min-width:481px){
+  body{padding:16px}
+  #app{
+    max-width:380px;
+    height:860px;
+    border-radius:42px;
+    border:10px solid #1E293B;
+    box-shadow:0 24px 60px rgba(15,23,42,.32),0 0 0 2px #334155
+  }
+  .phone-notch{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    height:24px;
+    background:#1E293B;
+    flex-shrink:0;
+    pointer-events:none
+  }
+  .phone-notch::before{
+    content:"";
+    width:54px;
+    height:5px;
+    border-radius:99px;
+    background:#334155
+  }
+  .phone-notch::after{
+    content:"";
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#0F172A;
+    border:1.5px solid #475569
+  }
+  .login-hero{height:262px;padding:24px 24px 48px}
+  nav{height:92px;padding-bottom:6px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="phone-notch" aria-hidden="true"></div>
+  <main id="v"></main>
+  <nav id="nav" aria-label="Secciones"></nav>
+  <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+
+const USER_NAME='María T.';
+const DEFAULT_OP='Claro';
+const DEFAULT_NUM='0991234567';
+
+const S={
+  auth:false,      // Controla si el usuario ya inició sesión
+  tab:'ingreso',
+  step:1,          // 1: Destino y compañía | 2: Elegir monto
+  dest:'mi',       // 'mi' | 'otro'
+  op:DEFAULT_OP,
+  num:DEFAULT_NUM,
+  numTouched:false,
+  pick:'3',        // '1' | '3' | '5' | 'otro'
+  otro:'',
+  saldo:2000,      // centavos ($20.00)
+  ss:'n',          // 'n' | 'l' | 'o'
+  ver:false,
+  verTipo:'',
+  e:{},
+  last:null,
+  didRecharge:false,
+  modal:false
+};
+
+const P={
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  alert:'<path d="M12 3L2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/>',
+  check:'<path d="M5 13l4 4L19 7"/>',
+  spin:'<path d="M21 12a9 9 0 1 1-9-9"/>',
+  refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+  finger:'<path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457-.39-2.823-1.07-4"/>',
+  faceid:'<path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/><path d="M9 10v.01"/><path d="M15 10v.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>'
+};
+
+const LOGO_SVG=(size=56,lightBorder=false)=>`<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" aria-hidden="true" style="flex:none;border-radius:${Math.round(size*0.22)}px;${lightBorder?'border:2px solid rgba(255,255,255,0.28);':''}box-shadow:0 6px 16px rgba(15,23,42,.25)">
+  <rect x="2" y="2" width="96" height="96" rx="22" fill="#1E3A8A"/>
+  <path d="M28 32 H64 V44 H52 V72 H40 V44 H28 Z" fill="#F97316"/>
+  <path d="M64 56 A12 12 0 0 1 74 68" stroke="#38BDF8" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cx="64" cy="68" r="4" fill="#38BDF8"/>
+</svg>`;
+
+const NAV_ICONS={
+  ingreso:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>',
+  recargar:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12.8 6.5l-3 5h4.4l-3 5"/></svg>',
+  exito:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.8 12.4l3 3 5.4-6"/></svg>',
+  salir:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 20.5H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h3.5"/><path d="M15.5 16.5L20 12l-4.5-4.5"/><path d="M20 12H9.5"/></svg>'
+};
+
+const ic=(n,s=22,c='')=>`<svg class="${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${s>40?1.9:2.2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const fm=c=>'$'+(c/100).toFixed(2);
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const parse=v=>{v=v.trim().replace(',','.');return /^\d{1,3}(\.\d{1,2})?$/.test(v)?Math.round(parseFloat(v)*100):null};
+const monto=()=>S.pick==='otro'?parse(S.otro):+S.pick*100;
+const err=t=>t?`<p class="er" role="alert">${ic('alert',17)}<span>${t}</span></p>`:'';
+const chip=(txt,on,a,x='',cls='')=>`<button type="button" class="chip ${cls}${on?' on':''}" data-a="${a}" ${x} aria-pressed="${on}">${on?ic('check',18):''}<span>${txt}</span></button>`;
+
+function isOtroDest(){
+  return S.dest==='otro' || S.op!==DEFAULT_OP;
+}
+
+function getNumError(force=false){
+  if(!isOtroDest()) return '';
+  if(!S.num){
+    return (force || S.numTouched) ? 'Escribe un número celular de 10 dígitos (ej. 0987654321).' : '';
+  }
+  if(!S.num.startsWith('09')){
+    return 'El número debe empezar con 09 (celular de Ecuador).';
+  }
+  if(S.num.length < 10){
+    return `Faltan ${10 - S.num.length} dígitos. Debe tener 10 números.`;
+  }
+  return '';
+}
+
+function isNumBad(){
+  if(!isOtroDest()) return false;
+  return !/^09\d{8}$/.test(S.num);
+}
+
+function isNumValid(){
+  return /^09\d{8}$/.test(S.num);
+}
+
+function validarPaso1(){
+  S.numTouched = true;
+  const eNum = getNumError(true);
+  S.e.num = eNum;
+  return !eNum;
+}
+
+function validarPaso2(){
+  const m = monto();
+  let eMon = '';
+  if(m===null || m<=0){
+    eMon = 'Monto no válido: escribe un valor mayor a $0.00 (ej. 2.50).';
+  } else if(m > S.saldo){
+    eMon = `Tu saldo en RecargaT (${fm(S.saldo)}) no alcanza para este monto.`;
+  }
+  S.e.mon = eMon;
+  return !eMon && isNumValid();
+}
+
+const SALDO_CARD=()=>`<div class="saldo-bar"><div class="saldo-row"><div><p class="l">Mi saldo en RecargaT</p><p class="saldo-val">${fm(S.saldo)}</p></div><button type="button" class="btn-ghost" data-a="saldo" ${S.ss==='l'?'disabled':''}>${S.ss==='l'?ic('spin',16,'spin')+'Actualizando':ic('refresh',16)+'Actualizar'}</button></div>${S.ss==='o'?`<p class="ok-msg">${ic('check',18)}<span>Saldo actualizado.</span></p>`:'<p class="c">Disponible para tus recargas</p>'}</div>`;
+const V={
+  ingreso:()=>`<div class="login-hero">
+  <div class="login-brand-center">
+    ${LOGO_SVG(80,true)}
+    <div>
+      <div class="login-brand-title">Recarga<span>T</span></div>
+      <div class="login-brand-tagline">Tu saldo al instante, sin enredos</div>
+    </div>
+  </div>
+</div>
+<div class="login-sheet">
+  <h1 class="greeting">Hola, ${esc(USER_NAME)}</h1>
+  <p class="greeting-sub">Elige cómo deseas ingresar a tu cuenta</p>
+  <button type="button" class="btn p" data-a="login" data-v="huella" ${S.ver?'disabled':''}>
+    ${S.ver && S.verTipo==='huella' ? ic('spin',22,'spin')+'Verificando huella…' : ic('finger',22)+'Entrar con huella'}
+  </button>
+  <button type="button" class="btn s" data-a="login" data-v="face" ${S.ver?'disabled':''}>
+    ${S.ver && S.verTipo==='face' ? ic('spin',22,'spin')+'Verificando rostro…' : ic('faceid',22)+'Entrar con Face ID'}
+  </button>
+  <div class="av" style="margin-top:auto">${ic('shield',20)}<span>Tu recarga es segura. Verifica el número y el monto antes de confirmar.</span></div>
+</div>`,
+
+  recargar:()=>{
+    if(!S.auth){
+      return `<h1>Recargar</h1>
+<div class="av">${ic('shield',20)}<span>Primero debes ingresar con tu Huella dactilar o Face ID para ver tu saldo y hacer una recarga.</span></div>
+<button type="button" class="btn p" data-a="tab" data-v="ingreso">Ir a Ingreso</button>`;
+    }
+
+    if(S.step===1){
+      const otroActivo = isOtroDest();
+      const numBad = isNumBad();
+      const numOk = otroActivo && isNumValid();
+      const liveErr = getNumError(false);
+      return `<div class="hdr-row">
+  <h1>Recargar</h1>
+  <span class="step-tag">Paso 1 de 2</span>
+</div>
+
+<div class="grp">
+  <p class="l">¿A quién quieres recargar?</p>
+  <div class="g2">
+    ${chip('Mi número',!otroActivo,'dest','data-v="mi"')}
+    ${chip('Otro número',otroActivo,'dest','data-v="otro"')}
+  </div>
+</div>
+
+<div class="grp">
+  <p class="l">Compañía</p>
+  <div class="g3">
+    ${['Claro','Tigo','CNT'].map(o=>chip(o,S.op===o,'op',`data-v="${o}"`,'op '+o.toLowerCase())).join('')}
+  </div>
+</div>
+
+<div class="grp">
+  <label class="l" for="num">Número a recargar</label>
+  <input id="num" inputmode="numeric" autocomplete="off" maxlength="10" value="${esc(S.num)}" placeholder="Escribe los 10 números" ${!otroActivo?'readonly':''} class="${numBad?'bad':(numOk?'good':'')}">
+  ${!otroActivo
+    ? `<p class="c">Predeterminado: mi número de ${esc(USER_NAME)} (${DEFAULT_OP}). Si eliges otra compañía o «Otro número», podrás escribir el celular.</p>`
+    : (numOk
+        ? `<p class="ok-msg">${ic('check',18)}<span>Número listo (10 dígitos).</span></p>`
+        : (liveErr ? err(liveErr) : `<p class="c">Escribe los 10 dígitos del otro número para ${esc(S.op)}.</p>`))}
+</div>
+
+<button type="button" class="btn p" data-a="next_step">Continuar</button>`;
+    }
+
+    const m = monto();
+    const isOtro = S.pick==='otro';
+    return `<div class="hdr-row">
+  <h1>Elige el monto</h1>
+  <span class="step-tag">Paso 2 de 2</span>
+</div>
+
+${SALDO_CARD()}
+
+<div class="dest-bar">
+  <div class="dest-info">
+    <span class="l">Recargando a (${S.op}):</span>
+    <b>${esc(S.num)}</b>
+  </div>
+  <button type="button" class="btn s btn-sm" data-a="prev_step">← Volver</button>
+</div>
+
+<div class="grp">
+  <p class="l">Selecciona cuánto quieres recargar</p>
+  <div class="g2">
+    ${['1','3','5'].map(v=>chip('$'+v,S.pick===v,'pick',`data-v="${v}"`)).join('')}
+    ${chip('Otro',isOtro,'pick','data-v="otro"')}
+  </div>
+
+  ${isOtro ? `
+  <div class="grp">
+    <label class="l" for="otro">Escribe otro valor (en dólares)</label>
+    <input id="otro" inputmode="decimal" autocomplete="off" maxlength="6" value="${esc(S.otro)}" placeholder="Ej. 2.50" class="${S.e.mon?'bad':''}">
+    <p class="c">Disponible en RecargaT: ${fm(S.saldo)}.</p>
+  </div>` : ''}
+
+  ${err(S.e.mon)}
+  ${(m!==null && m>0 && m<=S.saldo) ? `<p class="ok-msg">${ic('check',18)}<span>Llegarán ${fm(m)} al número ${esc(S.num)}.</span></p>` : ''}
+</div>
+
+<button type="button" class="btn p" data-a="recargar">Recargar</button>`;
+  },
+
+  exito:()=>{
+    const l=S.last;
+    if(!l || !S.auth)return `<h1>Recarga exitosa</h1><div class="av">${ic('shield',20)}<span>Todavía no has hecho una recarga. ${S.auth?'Ve a “Recargar” para empezar.':'Ingresa primero para hacer una recarga.'}</span></div>`;
+    const saldoCero = l.d === 0;
+    return `<div class="av ok">${ic('check',20)}<span>Recarga realizada con éxito.</span></div>
+<h1>Recarga exitosa</h1>
+<div class="card" style="border-color:var(--ok)">
+  <p class="l" style="color:var(--ok)">Comprobante de recarga</p>
+  <p class="l">Monto pagado</p>
+  <p class="big">${fm(l.m)}</p>
+  <p class="l">Número de teléfono</p>
+  <h2>${esc(l.n)}</h2>
+  <p class="l">Compañía</p>
+  <h2>${esc(l.o)}</h2>
+  <p class="l">Mi saldo en RecargaT</p>
+  <p><b>${fm(l.a)} → ${fm(l.d)}</b></p>
+</div>
+${saldoCero ? `<div class="av col" role="status"><div class="av-top">${ic('alert',20)}<span>Tu saldo en RecargaT llegó a $0.00</span></div><p>Se envió un aviso por SMS a tu familiar registrado para ayudarte a cargar más saldo en la app.</p></div>` : `<div class="av">${ic('shield',18)}<span>Comprobante listo. Ya puedes continuar o terminar tu sesión de forma segura.</span></div>`}
+<button type="button" class="btn p" data-a="tab" data-v="salir">Terminar</button>`;
+  },
+
+  salir:()=>`<div class="salir-hero">
+  ${LOGO_SVG(56)}
+  <span class="brand-name" style="font-size:22px;line-height:28px">Recarga<span>T</span></span>
+  <h2>Gracias por usar RecargaT</h2>
+  <p class="c">${S.didRecharge?'Tu recarga se realizó con éxito. Ya puedes hablar con los tuyos.':'Tus datos están protegidos y listos para tu próxima recarga.'}</p>
+</div>
+<div class="av ok">${ic('check',20)}<span>Sesión cerrada de forma segura.</span></div>
+<button type="button" class="btn s" data-a="tab" data-v="ingreso">Volver a ingresar</button>`
+};
+
+function modal(){
+  const m=monto();
+  return `<div class="dlg">
+  <h2 id="mt">Confirma tu recarga</h2>
+  <p class="c">Revisa que todo esté bien antes de pagar.</p>
+  <div class="sum">
+    <div class="row"><span>Número</span><b>${esc(S.num)}</b></div>
+    <div class="row"><span>Compañía</span><b>${esc(S.op)}</b></div>
+    <div class="row"><span>Monto a recargar</span><b>${fm(m)}</b></div>
+  </div>
+  <button type="button" class="btn p" id="ok" data-a="confirmar">Confirmar recarga</button>
+  <button type="button" class="btn s" data-a="cerrar">Volver y corregir</button>
+</div>`;
+}
+
+const T=[['ingreso','Ingreso'],['recargar','Recargar'],['exito','Recarga exitosa'],['salir','Salir']];
+
+function render(){
+  const a=document.activeElement,id=a&&a.id,st=a&&a.selectionStart,mainEl=$('#v'),top=mainEl.scrollTop;
+  mainEl.className = S.tab==='ingreso' ? 'login-screen' : (S.tab==='exito' ? 'exito-screen' : '');
+  mainEl.innerHTML=V[S.tab]();
+  mainEl.scrollTop=top;
+  $('#nav').innerHTML=T.map(t=>`<button type="button" data-a="tab" data-v="${t[0]}" class="${S.tab===t[0]?'on':''}" ${S.tab===t[0]?'aria-current="page"':''}><span class="ni">${NAV_ICONS[t[0]]}</span><span>${t[1]}</span></button>`).join('');
+  const M=$('#modal');
+  M.hidden=!S.modal;
+  if(S.modal) M.innerHTML=modal();
+  else M.innerHTML='';
+  if(id&&!S.modal){
+    const n=document.getElementById(id);
+    if(n){n.focus();try{n.setSelectionRange(st,st)}catch(_){}}
+  }
+}
+
+function resetRecargaFlow(){
+  S.step=1;
+  S.dest='mi';
+  S.op=DEFAULT_OP;
+  S.num=DEFAULT_NUM;
+  S.numTouched=false;
+  S.pick='3';
+  S.otro='';
+  S.e={};
+  S.modal=false;
+}
+
+function go(t){
+  if(t==='salir'){
+    S.auth=false;
+    S.last=null;
+    resetRecargaFlow();
+  } else if(t==='ingreso' && !S.auth){
+    S.didRecharge=false;
+    resetRecargaFlow();
+  } else if(t==='recargar'){
+    S.step=1;
+    S.e={};
+    S.modal=false;
+  }
+  S.tab=t;
+  render();
+  $('#v').scrollTop=0;
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');
+  if(!b){
+    if(e.target.id==='modal'){S.modal=false;render()}
+    return;
+  }
+  const a=b.dataset.a,v=b.dataset.v;
+  if(a==='tab'){ if(v==='ingreso') S.didRecharge=false; go(v); }
+  else if(a==='login'){
+    S.ver=true;
+    S.verTipo=v||'huella';
+    render();
+    setTimeout(()=>{
+      S.ver=false;
+      S.verTipo='';
+      S.auth=true;
+      S.didRecharge=false;
+      resetRecargaFlow();
+      go('recargar');
+    },750);
+  }
+  else if(a==='saldo'){
+    S.ss='l';render();
+    setTimeout(()=>{
+      S.ss='o';render();
+      setTimeout(()=>{if(S.ss==='o'){S.ss='n';render()}},3000);
+    },800);
+  }
+  else if(a==='dest'){
+    S.e={};
+    if(v==='mi'){
+      S.dest='mi';
+      S.op=DEFAULT_OP;
+      S.num=DEFAULT_NUM;
+      S.numTouched=false;
+      render();
+    } else {
+      S.dest='otro';
+      if(S.num===DEFAULT_NUM) S.num='';
+      S.numTouched=true;
+      render();
+      const inp=$('#num');
+      if(inp) inp.focus();
+    }
+  }
+  else if(a==='op'){
+    S.e={};
+    S.op=v;
+    if(v===DEFAULT_OP && S.dest==='mi'){
+      S.num=DEFAULT_NUM;
+      S.numTouched=false;
+      render();
+    } else {
+      S.dest='otro';
+      if(S.num===DEFAULT_NUM) S.num='';
+      S.numTouched=true;
+      render();
+      const inp=$('#num');
+      if(inp) inp.focus();
+    }
+  }
+  else if(a==='next_step'){
+    if(validarPaso1()){
+      S.step=2;
+      S.e={};
+      render();
+      $('#v').scrollTop=0;
+    } else {
+      render();
+      const inp=$('#num');
+      if(inp) inp.focus();
+    }
+  }
+  else if(a==='prev_step'){
+    S.step=1;
+    S.e={};
+    render();
+    $('#v').scrollTop=0;
+  }
+  else if(a==='pick'){
+    S.pick=v;
+    S.e.mon='';
+    render();
+    if(v==='otro'){
+      const inp=$('#otro');
+      if(inp) inp.focus();
+    }
+  }
+  else if(a==='recargar'){
+    if(validarPaso2()){
+      S.modal=true;
+      render();
+      $('#ok').focus();
+    } else {
+      render();
+      if(S.pick==='otro'){
+        const inp=$('#otro');
+        if(inp) inp.focus();
+      }
+    }
+  }
+  else if(a==='cerrar'){
+    S.modal=false;
+    render();
+  }
+  else if(a==='confirmar'){
+    if(!S.modal) return;
+    const m=monto();
+    if(m===null || m<=0 || m>S.saldo){
+      S.modal=false;
+      S.e.mon=(m===null || m<=0)
+        ? 'Monto no válido: escribe un valor mayor a $0.00 (ej. 2.50).'
+        : `Tu saldo en RecargaT (${fm(S.saldo)}) no alcanza para este monto.`;
+      render();
+      return;
+    }
+    S.modal=false;
+    S.last={m,n:S.num,o:S.op,a:S.saldo,d:S.saldo-m};
+    S.didRecharge=true;
+    S.saldo-=m;
+    S.step=1;
+    go('exito');
+  }
+});
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='num'){
+    S.num=t.value.replace(/\D/g,'').slice(0,10);
+    S.numTouched=true;
+    S.e.num='';
+    render();
+  }
+  if(t.id==='otro'){
+    S.otro=t.value.replace(/[^\d.,]/g,'');
+    S.pick='otro';
+    S.e.mon='';
+    render();
+  }
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&S.modal){
+    S.modal=false;
+    render();
+  }
+});
+
+const APP=$('#app');
+function fit(){APP.style.zoom=innerWidth>480?Math.min(1.15,(innerHeight-32)/860):''}
+addEventListener('resize',fit);fit();
+render();
+</script>
+</body>
+</html>
